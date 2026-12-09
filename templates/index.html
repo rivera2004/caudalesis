@@ -346,6 +346,42 @@
             font-weight: 600;
         }
 
+        details.info-dropdown {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        details.info-dropdown summary {
+            padding: 0.65rem 0.9rem;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--surface-2);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        details.info-dropdown summary::after {
+            content: "▾";
+            font-size: 0.9rem;
+            transition: transform 0.15s;
+        }
+
+        details.info-dropdown[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        details.info-dropdown .table-wrap {
+            border: none;
+            border-radius: 0;
+            border-top: 1px solid var(--border);
+        }
+
         .svg-box {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -379,6 +415,91 @@
             border-radius: 50%;
             margin-right: 0.3rem;
         }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kpi-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.84rem;
+        }
+
+        .kpi-card h4 {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+        }
+
+        .kpi-big {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.84rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            flex: 0;
+            min-width: auto;
+            width: 16px;
+            height: 16px;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+            padding: 0.9rem;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 900px) {
+            .spec-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .spec-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+
+        .spec-box h4 {
+            color: var(--emerald);
+            margin-bottom: 0.35rem;
+        }
+
+        .spec-box code {
+            background: var(--bg);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--primary);
+        }
     </style>
 </head>
 <body>
@@ -400,45 +521,103 @@
     </header>
 
     <main>
+        <!-- PANEL 0: EXCEL Y ANÁLISIS -->
+        <section class="card col-12">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Carga de Excel (.xlsx) y Análisis de Datos</h2>
+                    <p class="card-subtitle">Importa información masiva para ampliar el análisis de caudales, tierras y red de riego</p>
+                </div>
+                <a href="/api/plantilla_excel" style="text-decoration:none;">
+                    <button type="button" class="secondary">⬇ Descargar plantilla .xlsx</button>
+                </a>
+            </div>
+
+            <form class="form-row" onsubmit="subirExcel(event)">
+                <input id="archivo-excel" type="file" accept=".xlsx" required>
+                <label class="checkbox-label">
+                    <input id="excel-reemplazar" type="checkbox">
+                    Reemplazar datos actuales
+                </label>
+                <button type="submit">Subir y analizar Excel</button>
+            </form>
+            <div id="res-excel" class="result-box">Sube un archivo .xlsx con las hojas <strong>Caudales</strong>, <strong>Tierras</strong> y/o <strong>Red</strong>.</div>
+
+            <details class="info-dropdown">
+                <summary>¿Qué columnas y datos acepta el archivo Excel?</summary>
+                <div class="spec-grid">
+                    <div class="spec-box">
+                        <h4>Hoja: Caudales</h4>
+                        <p><code>id_canal</code> (texto, obligatorio)</p>
+                        <p><code>caudal_actual</code> (número en L/s, obligatorio)</p>
+                        <p><code>estado</code> (opcional: Óptimo, Bajo, Crítico)</p>
+                    </div>
+                    <div class="spec-box">
+                        <h4>Hoja: Tierras</h4>
+                        <p><code>id_tierra</code> (texto, obligatorio)</p>
+                        <p><code>propietario</code> (texto, obligatorio)</p>
+                        <p><code>hectareas</code> (número &gt; 0, obligatorio)</p>
+                        <p><code>cultivo</code> (texto, opcional para análisis)</p>
+                    </div>
+                    <div class="spec-box">
+                        <h4>Hoja: Red</h4>
+                        <p><code>origen</code> (nodo origen, obligatorio)</p>
+                        <p><code>destino</code> (nodo destino, obligatorio)</p>
+                        <p><code>peso</code> (costo/distancia &ge; 0, obligatorio)</p>
+                    </div>
+                </div>
+            </details>
+
+            <div class="kpi-grid" id="panel-analisis">
+                <div class="kpi-card">
+                    <h4>Análisis de Caudales</h4>
+                    <div class="kpi-big" id="kpi-caudal-prom">—</div>
+                    <div id="kpi-caudal-detalle" style="color:var(--muted);">Cargando...</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Análisis de Tierras</h4>
+                    <div class="kpi-big" id="kpi-tierras-ha">—</div>
+                    <div id="kpi-tierras-detalle" style="color:var(--muted);">Cargando...</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Cobertura de Red</h4>
+                    <div class="kpi-big" id="kpi-red-resumen">—</div>
+                    <div id="kpi-red-detalle" style="color:var(--muted);">Cargando...</div>
+                </div>
+            </div>
+        </section>
+
         <!-- PANEL 1: TABLA HASH (CAUDALES) -->
         <section class="card col-6">
             <div class="card-header">
                 <div>
                     <h2 class="card-title">Caudales de Canales</h2>
-                    <p class="card-subtitle">Consulta directa y actualización de flujo hídrico</p>
+                    <p class="card-subtitle">Consulta directa de flujo hídrico por canal</p>
                 </div>
                 <span class="badge-tech">Tabla Hash · O(1)</span>
             </div>
 
             <div class="form-row">
-                <input id="buscar-canal-id" type="text" placeholder="Buscar ID (ej. CANAL-001)">
-                <button class="secondary" onclick="buscarCanal()">Buscar</button>
+                <select id="buscar-canal-id" onchange="buscarCanal()"></select>
+                <button class="secondary" onclick="buscarCanal()">Consultar</button>
             </div>
-            <div id="res-canal" class="result-box">Ingresa un ID de canal para consultar su caudal.</div>
+            <div id="res-canal" class="result-box">Selecciona un canal de la lista para consultar su caudal.</div>
 
-            <form class="form-row" onsubmit="guardarCanal(event)">
-                <input id="nuevo-canal-id" type="text" placeholder="ID (ej. CANAL-003)" required>
-                <input id="nuevo-canal-caudal" type="number" step="0.1" placeholder="Caudal (L/s)" required>
-                <select id="nuevo-canal-estado">
-                    <option value="Óptimo">Óptimo</option>
-                    <option value="Bajo">Bajo</option>
-                    <option value="Crítico">Crítico</option>
-                </select>
-                <button type="submit">Guardar</button>
-            </form>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID Canal</th>
-                            <th>Caudal (L/s)</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-caudales"></tbody>
-                </table>
-            </div>
+            <details class="info-dropdown">
+                <summary>Ver todos los canales registrados</summary>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Canal</th>
+                                <th>Caudal (L/s)</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-caudales"></tbody>
+                    </table>
+                </div>
+            </details>
         </section>
 
         <!-- PANEL 2: ÁRBOL AVL (TIERRAS) -->
@@ -446,36 +625,32 @@
             <div class="card-header">
                 <div>
                     <h2 class="card-title">Catastro de Tierras</h2>
-                    <p class="card-subtitle">Búsqueda balanceada y registro ordenado de lotes</p>
+                    <p class="card-subtitle">Consulta balanceada de lotes registrados</p>
                 </div>
                 <span class="badge-tech">Árbol AVL · O(log n)</span>
             </div>
 
             <div class="form-row">
-                <input id="buscar-tierra-id" type="text" placeholder="Buscar Lote (ej. LOTE-100)">
-                <button class="secondary" onclick="buscarTierra()">Buscar</button>
+                <select id="buscar-tierra-id" onchange="buscarTierra()"></select>
+                <button class="secondary" onclick="buscarTierra()">Consultar</button>
             </div>
-            <div id="res-tierra" class="result-box">Ingresa un ID de lote para consultar propietario y área.</div>
+            <div id="res-tierra" class="result-box">Selecciona un lote de la lista para consultar propietario y área.</div>
 
-            <form class="form-row" onsubmit="guardarTierra(event)">
-                <input id="nueva-tierra-id" type="text" placeholder="ID (ej. LOTE-200)" required>
-                <input id="nueva-tierra-prop" type="text" placeholder="Propietario" required>
-                <input id="nueva-tierra-ha" type="number" step="0.1" min="0.1" placeholder="Hectáreas" required>
-                <button type="submit">Registrar</button>
-            </form>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID Lote</th>
-                            <th>Propietario</th>
-                            <th>Hectáreas</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-tierras"></tbody>
-                </table>
-            </div>
+            <details class="info-dropdown">
+                <summary>Ver todos los lotes registrados</summary>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Lote</th>
+                                <th>Propietario</th>
+                                <th>Hectáreas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-tierras"></tbody>
+                    </table>
+                </div>
+            </details>
         </section>
 
         <!-- PANEL 3: GRAFO DE RIEGO -->
@@ -507,16 +682,6 @@
                             <button class="danger" onclick="simularFalla()">Ver afectados</button>
                         </div>
                         <div id="res-falla" class="result-box">Selecciona un punto de la red para ver qué nodos quedan sin agua.</div>
-                    </div>
-
-                    <div class="sub-section">
-                        <h3>3. Agregar nuevo canal a la red</h3>
-                        <form class="form-row" onsubmit="agregarCanalRed(event)">
-                            <input id="red-origen" type="text" placeholder="Origen" required>
-                            <input id="red-destino" type="text" placeholder="Destino" required>
-                            <input id="red-peso" type="number" step="0.5" min="0" placeholder="Costo/Dist." required>
-                            <button type="submit">Conectar</button>
-                        </form>
                     </div>
                 </div>
 
@@ -554,8 +719,10 @@
             const res = await fetch('/api/caudales');
             const json = await res.json();
             const tbody = document.getElementById('tabla-caudales');
+            const sel = document.getElementById('buscar-canal-id');
             const items = json.data || [];
             document.getElementById('stat-canales').textContent = items.length;
+            sel.innerHTML = items.map(c => `<option value="${c.id_canal}">${c.id_canal}</option>`).join('');
             tbody.innerHTML = items.map(c => `
                 <tr>
                     <td><strong>${c.id_canal}</strong></td>
@@ -563,6 +730,7 @@
                     <td><span class="status-pill ${badgeEstado(c.estado)}">${c.estado}</span></td>
                 </tr>
             `).join('');
+            if (items.length) buscarCanal();
         }
 
         async function buscarCanal() {
@@ -577,34 +745,14 @@
             }
         }
 
-        async function guardarCanal(e) {
-            e.preventDefault();
-            const payload = {
-                id_canal: document.getElementById('nuevo-canal-id').value.trim(),
-                caudal_actual: document.getElementById('nuevo-canal-caudal').value,
-                estado: document.getElementById('nuevo-canal-estado').value
-            };
-            const res = await fetch('/api/caudal', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const json = await res.json();
-            if (res.ok) {
-                setResult('res-canal', `Canal <strong>${payload.id_canal}</strong> guardado correctamente.`, 'ok');
-                e.target.reset();
-                cargarCaudales();
-            } else {
-                setResult('res-canal', json.message || 'Error al guardar', 'err');
-            }
-        }
-
         async function cargarTierras() {
             const res = await fetch('/api/tierras');
             const json = await res.json();
             const tbody = document.getElementById('tabla-tierras');
+            const sel = document.getElementById('buscar-tierra-id');
             const items = json.data || [];
             document.getElementById('stat-tierras').textContent = items.length;
+            sel.innerHTML = items.map(t => `<option value="${t.id_tierra}">${t.id_tierra}</option>`).join('');
             tbody.innerHTML = items.map(t => `
                 <tr>
                     <td><strong>${t.id_tierra}</strong></td>
@@ -612,6 +760,7 @@
                     <td>${t.hectareas} ha</td>
                 </tr>
             `).join('');
+            if (items.length) buscarTierra();
         }
 
         async function buscarTierra() {
@@ -620,31 +769,10 @@
             const res = await fetch('/api/tierra/' + encodeURIComponent(id));
             const json = await res.json();
             if (res.ok) {
-                setResult('res-tierra', `<span><strong>${id}</strong> · Propietario: ${json.data.propietario}</span><span>${json.data.hectareas} ha</span>`, 'ok');
+                const cultivoTxt = json.data.cultivo ? ` · Cultivo: ${json.data.cultivo}` : '';
+                setResult('res-tierra', `<span><strong>${id}</strong> · Propietario: ${json.data.propietario}${cultivoTxt}</span><span>${json.data.hectareas} ha</span>`, 'ok');
             } else {
                 setResult('res-tierra', json.message || 'No encontrado', 'err');
-            }
-        }
-
-        async function guardarTierra(e) {
-            e.preventDefault();
-            const payload = {
-                id_tierra: document.getElementById('nueva-tierra-id').value.trim(),
-                propietario: document.getElementById('nueva-tierra-prop').value.trim(),
-                hectareas: document.getElementById('nueva-tierra-ha').value
-            };
-            const res = await fetch('/api/tierra', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const json = await res.json();
-            if (res.ok) {
-                setResult('res-tierra', `Lote <strong>${payload.id_tierra}</strong> registrado en el árbol AVL.`, 'ok');
-                e.target.reset();
-                cargarTierras();
-            } else {
-                setResult('res-tierra', json.message || 'Error al registrar', 'err');
             }
         }
 
@@ -698,24 +826,6 @@
                 setResult('res-falla', json.message || 'Error', 'err');
             }
             dibujarGrafo();
-        }
-
-        async function agregarCanalRed(e) {
-            e.preventDefault();
-            const payload = {
-                origen: document.getElementById('red-origen').value.trim(),
-                destino: document.getElementById('red-destino').value.trim(),
-                peso: document.getElementById('red-peso').value
-            };
-            const res = await fetch('/api/canal_red', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-                e.target.reset();
-                cargarRed();
-            }
         }
 
         function dibujarGrafo() {
@@ -802,10 +912,72 @@
             svg.innerHTML = html;
         }
 
+        async function subirExcel(e) {
+            e.preventDefault();
+            const input = document.getElementById('archivo-excel');
+            if (!input.files.length) return;
+
+            const formData = new FormData();
+            formData.append('archivo', input.files[0]);
+            formData.append('reemplazar', document.getElementById('excel-reemplazar').checked ? 'true' : 'false');
+
+            const res = await fetch('/api/cargar_excel', { method: 'POST', body: formData });
+            const json = await res.json();
+            if (res.ok) {
+                const r = json.resumen;
+                const errTxt = r.errores.length ? ` · Avisos: ${r.errores.length}` : '';
+                setResult(
+                    'res-excel',
+                    `<span>Cargados — Caudales: <strong>${r.caudales_cargados}</strong>, Tierras: <strong>${r.tierras_cargadas}</strong>, Canales red: <strong>${r.canales_red_cargados}</strong>${errTxt}</span>`,
+                    'ok'
+                );
+                input.value = '';
+                cargarCaudales();
+                cargarTierras();
+                cargarRed();
+                cargarAnalisis();
+            } else {
+                setResult('res-excel', json.message || 'Error al procesar el Excel', 'err');
+            }
+        }
+
+        async function cargarAnalisis() {
+            const res = await fetch('/api/analisis');
+            const json = await res.json();
+            if (!res.ok) return;
+            const a = json.analisis;
+
+            document.getElementById('kpi-caudal-prom').textContent = `${a.caudales.promedio} L/s prom.`;
+            const alertasTxt = a.caudales.alertas.length
+                ? `Alertas (${a.caudales.alertas.length}): ${a.caudales.alertas.map(c => c.id_canal).join(', ')}`
+                : 'Sin canales en estado Bajo/Crítico';
+            const minMaxTxt = a.caudales.maximo
+                ? `Máx: ${a.caudales.maximo.id_canal} (${a.caudales.maximo.caudal_actual}) · Mín: ${a.caudales.minimo.id_canal} (${a.caudales.minimo.caudal_actual})`
+                : 'Sin datos';
+            document.getElementById('kpi-caudal-detalle').innerHTML = `${minMaxTxt}<br>${alertasTxt}`;
+
+            document.getElementById('kpi-tierras-ha').textContent = `${a.tierras.total_hectareas} ha totales`;
+            const mayorTxt = a.tierras.lote_mayor
+                ? `Mayor: ${a.tierras.lote_mayor.id_tierra} (${a.tierras.lote_mayor.hectareas} ha)`
+                : 'Sin lotes';
+            const cultivosKeys = Object.keys(a.tierras.hectareas_por_cultivo || {});
+            const cultivosTxt = cultivosKeys.length
+                ? `Cultivos: ${cultivosKeys.map(k => `${k} (${a.tierras.hectareas_por_cultivo[k]} ha)`).join(', ')}`
+                : `Promedio: ${a.tierras.promedio_hectareas} ha/lote`;
+            document.getElementById('kpi-tierras-detalle').innerHTML = `${mayorTxt}<br>${cultivosTxt}`;
+
+            document.getElementById('kpi-red-resumen').textContent = `${a.red.total_nodos} nodos · ${a.red.total_canales} canales`;
+            const sinCon = a.red.lotes_sin_conexion;
+            document.getElementById('kpi-red-detalle').innerHTML = sinCon.length
+                ? `<span style="color:var(--amber);">Lotes sin conexión en red: ${sinCon.join(', ')}</span>`
+                : 'Todos los lotes están conectados a la red';
+        }
+
         // Carga inicial
         cargarCaudales();
         cargarTierras();
         cargarRed();
+        cargarAnalisis();
     </script>
 </body>
 </html>
