@@ -311,23 +311,16 @@
             color: var(--rose);
         }
 
-        .graph-grid {
+        .graph-controls {
             display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 1.25rem;
-            align-items: stretch;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
         }
 
-        @media (max-width: 960px) {
-            .graph-grid {
+        @media (max-width: 900px) {
+            .graph-controls {
                 grid-template-columns: 1fr;
             }
-        }
-
-        .graph-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 0.9rem;
         }
 
         .sub-section {
@@ -386,16 +379,69 @@
             background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 12px;
-            min-height: 310px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 0.75rem;
+            padding: 0.85rem;
+            gap: 0.65rem;
         }
 
-        svg {
+        .graph-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .toolbar-group button {
+            padding: 0.35rem 0.65rem;
+            font-size: 0.78rem;
+        }
+
+        .toolbar-group select {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.8rem;
+            min-width: 155px;
+        }
+
+        .node-inspector {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .node-inspector strong {
+            color: var(--text);
+        }
+
+        svg#grafo-svg {
             width: 100%;
-            height: 260px;
+            height: 450px;
+            cursor: grab;
+            user-select: none;
+            border-radius: 8px;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.45), rgba(15, 23, 42, 0.95));
+        }
+
+        svg#grafo-svg:active {
+            cursor: grabbing;
         }
 
         .legend {
@@ -663,35 +709,60 @@
                 <span class="badge-tech">Grafo Dirigido · Dijkstra &amp; BFS</span>
             </div>
 
-            <div class="graph-grid">
-                <div class="graph-controls">
-                    <div class="sub-section">
-                        <h3>1. Calcular ruta más corta (Dijkstra)</h3>
-                        <div class="form-row">
-                            <select id="ruta-inicio"></select>
-                            <select id="ruta-fin"></select>
-                            <button onclick="calcularRuta()">Calcular ruta</button>
-                        </div>
-                        <div id="res-ruta" class="result-box">Selecciona origen y destino para trazar la ruta.</div>
+            <div class="graph-controls">
+                <div class="sub-section">
+                    <h3>1. Calcular ruta más corta (Dijkstra)</h3>
+                    <div class="form-row">
+                        <select id="ruta-inicio"></select>
+                        <select id="ruta-fin"></select>
+                        <button onclick="calcularRuta()">Calcular ruta</button>
                     </div>
+                    <div id="res-ruta" class="result-box">Selecciona origen y destino para trazar la ruta.</div>
+                </div>
 
-                    <div class="sub-section">
-                        <h3>2. Simular falla de nodo (BFS)</h3>
-                        <div class="form-row">
-                            <select id="nodo-falla"></select>
-                            <button class="danger" onclick="simularFalla()">Ver afectados</button>
-                        </div>
-                        <div id="res-falla" class="result-box">Selecciona un punto de la red para ver qué nodos quedan sin agua.</div>
+                <div class="sub-section">
+                    <h3>2. Simular falla de nodo (BFS)</h3>
+                    <div class="form-row">
+                        <select id="nodo-falla"></select>
+                        <button class="danger" onclick="simularFalla()">Ver afectados</button>
+                    </div>
+                    <div id="res-falla" class="result-box">Selecciona un punto de la red para ver qué nodos quedan sin agua.</div>
+                </div>
+            </div>
+
+            <div class="svg-box">
+                <div class="graph-toolbar">
+                    <div class="toolbar-group">
+                        <select id="modo-vista" onchange="dibujarGrafo()">
+                            <option value="todos">Vista: Red completa</option>
+                            <option value="resaltados">Vista: Solo ruta / afectados</option>
+                            <option value="vecindad">Vista: Solo vecindad del nodo</option>
+                        </select>
+                        <select id="nodo-foco" onchange="seleccionarNodoFoco(this.value)"></select>
+                        <label class="checkbox-label">
+                            <input id="mostrar-pesos" type="checkbox" checked onchange="dibujarGrafo()">
+                            Mostrar pesos
+                        </label>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="secondary" onclick="ajustarZoom(0.8)">Zoom +</button>
+                        <button class="secondary" onclick="ajustarZoom(1.25)">Zoom −</button>
+                        <button class="secondary" onclick="resetearVista()">Centrar</button>
                     </div>
                 </div>
 
-                <div class="svg-box">
-                    <svg id="grafo-svg" viewBox="0 0 640 280"></svg>
-                    <div class="legend">
-                        <span><i class="dot" style="background:#38bdf8;"></i>Nodo normal</span>
-                        <span><i class="dot" style="background:#34d399;"></i>Ruta óptima</span>
-                        <span><i class="dot" style="background:#fb7185;"></i>Afectado por falla</span>
-                    </div>
+                <svg id="grafo-svg" viewBox="0 0 900 450"></svg>
+
+                <div id="inspector-nodo" class="node-inspector">
+                    <span>Haz clic en cualquier nodo del mapa para inspeccionar sus entradas, salidas y pesos.</span>
+                </div>
+
+                <div class="legend">
+                    <span><i class="dot" style="background:#38bdf8;"></i>Nodo normal</span>
+                    <span><i class="dot" style="background:#fbbf24;"></i>Nodo enfocado</span>
+                    <span><i class="dot" style="background:#34d399;"></i>Ruta óptima</span>
+                    <span><i class="dot" style="background:#fb7185;"></i>Afectado por falla</span>
+                    <span style="margin-left:auto;">Tip: arrastra para mover · rueda del mouse para zoom</span>
                 </div>
             </div>
         </section>
@@ -701,6 +772,11 @@
         let redActual = { nodos: [], aristas: [] };
         let rutaResaltada = [];
         let afectadosResaltados = [];
+        let nodoSeleccionado = '';
+        let vistaBox = { x: 0, y: 0, w: 900, h: 450 };
+        let vistaBase = { x: 0, y: 0, w: 900, h: 450 };
+        let arrastrando = false;
+        let inicioArrastre = { x: 0, y: 0 };
 
         function badgeEstado(estado) {
             const e = (estado || '').toLowerCase();
@@ -782,7 +858,7 @@
             redActual = { nodos: json.nodos || [], aristas: json.aristas || [] };
             document.getElementById('stat-nodos').textContent = redActual.nodos.length;
 
-            const selects = ['ruta-inicio', 'ruta-fin', 'nodo-falla'];
+            const selects = ['ruta-inicio', 'ruta-fin', 'nodo-falla', 'nodo-foco'];
             selects.forEach((selId, idx) => {
                 const sel = document.getElementById(selId);
                 const prev = sel.value;
@@ -794,7 +870,54 @@
                 }
             });
 
-            dibujarGrafo();
+            if (!nodoSeleccionado || !redActual.nodos.includes(nodoSeleccionado)) {
+                nodoSeleccionado = redActual.nodos[0] || '';
+            }
+            document.getElementById('nodo-foco').value = nodoSeleccionado;
+            actualizarInspector(nodoSeleccionado);
+            dibujarGrafo(true);
+        }
+
+        function seleccionarNodoFoco(nodo) {
+            nodoSeleccionado = nodo;
+            document.getElementById('nodo-foco').value = nodo;
+            actualizarInspector(nodo);
+            dibujarGrafo(false);
+        }
+
+        function actualizarInspector(nodo) {
+            const el = document.getElementById('inspector-nodo');
+            if (!nodo) {
+                el.innerHTML = '<span>No hay nodos en la red.</span>';
+                return;
+            }
+            const entradas = redActual.aristas.filter(a => a.destino === nodo).map(a => `${a.origen} (${a.peso})`);
+            const salidas = redActual.aristas.filter(a => a.origen === nodo).map(a => `${a.destino} (${a.peso})`);
+            el.innerHTML = `
+                <span><strong>Nodo:</strong> ${nodo}</span>
+                <span><strong>Entradas (${entradas.length}):</strong> ${entradas.length ? entradas.join(', ') : 'Ninguna (Fuente)'}</span>
+                <span><strong>Salidas (${salidas.length}):</strong> ${salidas.length ? salidas.join(', ') : 'Ninguna (Destino final)'}</span>
+            `;
+        }
+
+        function aplicarViewBox() {
+            const svg = document.getElementById('grafo-svg');
+            svg.setAttribute('viewBox', `${vistaBox.x} ${vistaBox.y} ${vistaBox.w} ${vistaBox.h}`);
+        }
+
+        function ajustarZoom(factor) {
+            const cx = vistaBox.x + vistaBox.w / 2;
+            const cy = vistaBox.y + vistaBox.h / 2;
+            vistaBox.w = Math.max(220, Math.min(vistaBase.w * 2.5, vistaBox.w * factor));
+            vistaBox.h = Math.max(140, Math.min(vistaBase.h * 2.5, vistaBox.h * factor));
+            vistaBox.x = cx - vistaBox.w / 2;
+            vistaBox.y = cy - vistaBox.h / 2;
+            aplicarViewBox();
+        }
+
+        function resetearVista() {
+            vistaBox = { ...vistaBase };
+            aplicarViewBox();
         }
 
         async function calcularRuta() {
@@ -828,7 +951,45 @@
             dibujarGrafo();
         }
 
-        function dibujarGrafo() {
+        function calcularNiveles(nodos, aristas) {
+            const gradoEntrada = {};
+            const adj = {};
+            nodos.forEach(n => {
+                gradoEntrada[n] = 0;
+                adj[n] = [];
+            });
+            aristas.forEach(a => {
+                if (gradoEntrada[a.destino] !== undefined && adj[a.origen]) {
+                    gradoEntrada[a.destino] += 1;
+                    adj[a.origen].push(a.destino);
+                }
+            });
+
+            const niveles = {};
+            const cola = nodos.filter(n => gradoEntrada[n] === 0);
+            if (!cola.length && nodos.length) cola.push(nodos[0]);
+            cola.forEach(n => { niveles[n] = 0; });
+
+            let idx = 0;
+            while (idx < cola.length) {
+                const actual = cola[idx++];
+                for (const vec of adj[actual] || []) {
+                    const nuevoNivel = (niveles[actual] || 0) + 1;
+                    if (niveles[vec] === undefined || nuevoNivel > niveles[vec]) {
+                        if (nuevoNivel <= nodos.length) {
+                            niveles[vec] = nuevoNivel;
+                            cola.push(vec);
+                        }
+                    }
+                }
+            }
+            nodos.forEach(n => {
+                if (niveles[n] === undefined) niveles[n] = 0;
+            });
+            return niveles;
+        }
+
+        function dibujarGrafo(reiniciarVista = false) {
             const svg = document.getElementById('grafo-svg');
             const nodos = redActual.nodos;
             const aristas = redActual.aristas;
@@ -837,24 +998,61 @@
                 return;
             }
 
-            const width = 640;
-            const height = 280;
-            const cx = width / 2;
-            const cy = height / 2;
-            const rx = 230;
-            const ry = 95;
+            const modoVista = document.getElementById('modo-vista').value;
+            const mostrarPesos = document.getElementById('mostrar-pesos').checked;
+
+            let nodosVisibles = new Set(nodos);
+            if (modoVista === 'resaltados' && (rutaResaltada.length || afectadosResaltados.length)) {
+                nodosVisibles = new Set([...rutaResaltada, ...afectadosResaltados]);
+            } else if (modoVista === 'vecindad' && nodoSeleccionado) {
+                nodosVisibles = new Set([nodoSeleccionado]);
+                aristas.forEach(a => {
+                    if (a.origen === nodoSeleccionado) nodosVisibles.add(a.destino);
+                    if (a.destino === nodoSeleccionado) nodosVisibles.add(a.origen);
+                });
+            }
+
+            const listaNodos = nodos.filter(n => nodosVisibles.has(n));
+            const listaAristas = aristas.filter(a => nodosVisibles.has(a.origen) && nodosVisibles.has(a.destino));
+
+            const niveles = calcularNiveles(listaNodos, listaAristas);
+            const columnas = {};
+            let maxCol = 0;
+            let maxFilas = 1;
+            listaNodos.forEach(n => {
+                const c = niveles[n];
+                maxCol = Math.max(maxCol, c);
+                if (!columnas[c]) columnas[c] = [];
+                columnas[c].push(n);
+                maxFilas = Math.max(maxFilas, columnas[c].length);
+            });
+
+            const nodeW = 140;
+            const nodeH = 38;
+            const colGap = 240;
+            const rowGap = 86;
+            const padX = 110;
+            const padY = 60;
+
+            const totalW = Math.max(900, padX * 2 + maxCol * colGap);
+            const totalH = Math.max(450, padY * 2 + (maxFilas - 1) * rowGap);
+
+            if (reiniciarVista) {
+                vistaBase = { x: 0, y: 0, w: totalW, h: totalH };
+                vistaBox = { ...vistaBase };
+                aplicarViewBox();
+            }
 
             const pos = {};
-            nodos.forEach((n, i) => {
-                if (nodos.length === 1) {
-                    pos[n] = { x: cx, y: cy };
-                } else {
-                    const angle = (2 * Math.PI * i) / nodos.length - Math.PI / 2;
-                    pos[n] = {
-                        x: cx + rx * Math.cos(angle),
-                        y: cy + ry * Math.sin(angle)
-                    };
-                }
+            Object.keys(columnas).forEach(cStr => {
+                const c = Number(cStr);
+                const grupo = columnas[c];
+                const altoGrupo = (grupo.length - 1) * rowGap;
+                const yInicio = (totalH - altoGrupo) / 2;
+                const x = (maxCol === 0) ? totalW / 2 : padX + c * ((totalW - padX * 2) / maxCol);
+                grupo.forEach((n, i) => {
+                    pos[n] = { x, y: yInicio + i * rowGap };
+                });
             });
 
             const esAristaEnRuta = (o, d) => {
@@ -866,51 +1064,103 @@
 
             let html = `
                 <defs>
-                    <marker id="arrow" markerWidth="8" markerHeight="8" refX="22" refY="3" orient="auto">
+                    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
                         <path d="M0,0 L0,6 L7,3 z" fill="#64748b" />
                     </marker>
-                    <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="22" refY="3" orient="auto">
+                    <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
                         <path d="M0,0 L0,6 L7,3 z" fill="#34d399" />
+                    </marker>
+                    <marker id="arrow-focus" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#fbbf24" />
                     </marker>
                 </defs>
             `;
 
-            aristas.forEach(a => {
+            listaAristas.forEach(a => {
                 const p1 = pos[a.origen];
                 const p2 = pos[a.destino];
                 if (!p1 || !p2) return;
-                const activa = esAristaEnRuta(a.origen, a.destino);
-                const stroke = activa ? '#34d399' : '#475569';
-                const marker = activa ? 'url(#arrow-ok)' : 'url(#arrow)';
-                const mx = (p1.x + p2.x) / 2;
-                const my = (p1.y + p2.y) / 2 - 6;
 
-                html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${activa ? 3 : 1.8}" marker-end="${marker}" />`;
-                html += `<text x="${mx}" y="${my}" fill="#94a3b8" font-size="11" text-anchor="middle">${a.peso}</text>`;
+                const activa = esAristaEnRuta(a.origen, a.destino);
+                const conectadaFoco = a.origen === nodoSeleccionado || a.destino === nodoSeleccionado;
+                const stroke = activa ? '#34d399' : (conectadaFoco ? '#fbbf24' : '#475569');
+                const marker = activa ? 'url(#arrow-ok)' : (conectadaFoco ? 'url(#arrow-focus)' : 'url(#arrow)');
+                const opacity = (rutaResaltada.length && !activa && modoVista === 'todos') ? 0.35 : 0.92;
+
+                const x1 = p1.x + (p2.x >= p1.x ? nodeW / 2 : -nodeW / 2);
+                const y1 = p1.y;
+                const x2 = p2.x + (p2.x >= p1.x ? -nodeW / 2 - 4 : nodeW / 2 + 4);
+                const y2 = p2.y;
+                const dx = Math.max(50, Math.abs(x2 - x1) * 0.45);
+                const c1x = p1.x <= p2.x ? x1 + dx : x1 - dx;
+                const c2x = p1.x <= p2.x ? x2 - dx : x2 + dx;
+
+                html += `<path d="M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${activa ? 3 : (conectadaFoco ? 2.4 : 1.7)}" stroke-opacity="${opacity}" marker-end="${marker}" />`;
+
+                if (mostrarPesos) {
+                    const mx = (x1 + x2) / 2;
+                    const my = (y1 + y2) / 2;
+                    html += `
+                        <g opacity="${opacity}">
+                            <rect x="${mx - 16}" y="${my - 10}" width="32" height="18" rx="6" fill="#0f172a" stroke="${stroke}" stroke-width="1" />
+                            <text x="${mx}" y="${my + 3}" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">${a.peso}</text>
+                        </g>
+                    `;
+                }
             });
 
-            nodos.forEach(n => {
+            listaNodos.forEach(n => {
                 const p = pos[n];
-                let fill = '#0284c7';
+                let fill = '#0f2942';
                 let stroke = '#38bdf8';
                 if (afectadosResaltados.includes(n)) {
-                    fill = '#be123c';
+                    fill = '#4c0519';
                     stroke = '#fb7185';
                 } else if (rutaResaltada.includes(n)) {
-                    fill = '#059669';
+                    fill = '#064e3b';
                     stroke = '#34d399';
+                } else if (n === nodoSeleccionado) {
+                    fill = '#451a03';
+                    stroke = '#fbbf24';
                 }
 
+                const etiqueta = n.length > 16 ? n.slice(0, 15) + '…' : n;
+                const escN = n.replace(/'/g, "\\'");
+
                 html += `
-                    <g>
-                        <circle cx="${p.x}" cy="${p.y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
-                        <text x="${p.x}" y="${p.y + 34}" fill="#f1f5f9" font-size="11.5" font-weight="600" text-anchor="middle">${n}</text>
+                    <g style="cursor:pointer;" onclick="seleccionarNodoFoco('${escN}')">
+                        <title>${n}</title>
+                        <rect x="${p.x - nodeW / 2}" y="${p.y - nodeH / 2}" width="${nodeW}" height="${nodeH}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${n === nodoSeleccionado ? 2.8 : 2}" />
+                        <text x="${p.x}" y="${p.y + 4}" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">${etiqueta}</text>
                     </g>
                 `;
             });
 
             svg.innerHTML = html;
         }
+
+        // Eventos de arrastre y zoom con rueda en el SVG
+        const svgEl = document.getElementById('grafo-svg');
+        svgEl.addEventListener('mousedown', e => {
+            if (e.target.closest('g')) return;
+            arrastrando = true;
+            inicioArrastre = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mousemove', e => {
+            if (!arrastrando) return;
+            const rect = svgEl.getBoundingClientRect();
+            const escalaX = vistaBox.w / rect.width;
+            const escalaY = vistaBox.h / rect.height;
+            vistaBox.x -= (e.clientX - inicioArrastre.x) * escalaX;
+            vistaBox.y -= (e.clientY - inicioArrastre.y) * escalaY;
+            inicioArrastre = { x: e.clientX, y: e.clientY };
+            aplicarViewBox();
+        });
+        window.addEventListener('mouseup', () => { arrastrando = false; });
+        svgEl.addEventListener('wheel', e => {
+            e.preventDefault();
+            ajustarZoom(e.deltaY > 0 ? 1.12 : 0.88);
+        }, { passive: false });
 
         async function subirExcel(e) {
             e.preventDefault();
