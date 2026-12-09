@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaudaleSIS — Sistema de Gestión de Riego</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273449;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-dark: #0284c7;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --rose: #fb7185;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #132a45, var(--bg) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--emerald));
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .brand h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .stat-pill strong {
+            color: var(--text);
+            margin-left: 0.25rem;
+        }
+
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        }
+
+        .col-6 {
+            grid-column: span 6;
+        }
+
+        .col-12 {
+            grid-column: span 12;
+        }
+
+        @media (max-width: 960px) {
+            .col-6 {
+                grid-column: span 12;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        .badge-tech {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--primary);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            white-space: nowrap;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        input, select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.15s;
+            flex: 1;
+            min-width: 110px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary-dark);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.15s, background 0.15s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: var(--primary);
+            color: #0f172a;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        button.secondary:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        button.danger {
+            background: rgba(251, 113, 133, 0.18);
+            color: var(--rose);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+        }
+
+        button.danger:hover {
+            background: var(--rose);
+            color: #0f172a;
+        }
+
+        .result-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.86rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .result-box.ok {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(52, 211, 153, 0.08);
+        }
+
+        .result-box.err {
+            border-color: rgba(251, 113, 133, 0.45);
+            background: rgba(251, 113, 133, 0.08);
+            color: var(--rose);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-optimo {
+            background: rgba(52, 211, 153, 0.16);
+            color: var(--emerald);
+        }
+
+        .status-bajo {
+            background: rgba(251, 191, 36, 0.16);
+            color: var(--amber);
+        }
+
+        .status-critico {
+            background: rgba(251, 113, 133, 0.16);
+            color: var(--rose);
+        }
+
+        .graph-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 960px) {
+            .graph-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .graph-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .sub-section {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .sub-section h3 {
+            font-size: 0.84rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .svg-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-height: 310px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.75rem;
+        }
+
+        svg {
+            width: 100%;
+            height: 260px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.76rem;
+            color: var(--muted);
+            padding-top: 0.4rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 0.3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">💧</div>
+                <div>
+                    <h1>CaudaleSIS</h1>
+                    <p>Sistema de Gestión de Riego — Estructuras de Datos</p>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-pill">Canales:<strong id="stat-canales">0</strong></div>
+                <div class="stat-pill">Lotes:<strong id="stat-tierras">0</strong></div>
+                <div class="stat-pill">Nodos Red:<strong id="stat-nodos">0</strong></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- PANEL 1: TABLA HASH (CAUDALES) -->
+        <section class="card col-6">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Caudales de Canales</h2>
+                    <p class="card-subtitle">Consulta directa y actualización de flujo hídrico</p>
+                </div>
+                <span class="badge-tech">Tabla Hash · O(1)</span>
+            </div>
+
+            <div class="form-row">
+                <input id="buscar-canal-id" type="text" placeholder="Buscar ID (ej. CANAL-001)">
+                <button class="secondary" onclick="buscarCanal()">Buscar</button>
+            </div>
+            <div id="res-canal" class="result-box">Ingresa un ID de canal para consultar su caudal.</div>
+
+            <form class="form-row" onsubmit="guardarCanal(event)">
+                <input id="nuevo-canal-id" type="text" placeholder="ID (ej. CANAL-003)" required>
+                <input id="nuevo-canal-caudal" type="number" step="0.1" placeholder="Caudal (L/s)" required>
+                <select id="nuevo-canal-estado">
+                    <option value="Óptimo">Óptimo</option>
+                    <option value="Bajo">Bajo</option>
+                    <option value="Crítico">Crítico</option>
+                </select>
+                <button type="submit">Guardar</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Canal</th>
+                            <th>Caudal (L/s)</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-caudales"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PANEL 2: ÁRBOL AVL (TIERRAS) -->
+        <section class="card col-6">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Catastro de Tierras</h2>
+                    <p class="card-subtitle">Búsqueda balanceada y registro ordenado de lotes</p>
+                </div>
+                <span class="badge-tech">Árbol AVL · O(log n)</span>
+            </div>
+
+            <div class="form-row">
+                <input id="buscar-tierra-id" type="text" placeholder="Buscar Lote (ej. LOTE-100)">
+                <button class="secondary" onclick="buscarTierra()">Buscar</button>
+            </div>
+            <div id="res-tierra" class="result-box">Ingresa un ID de lote para consultar propietario y área.</div>
+
+            <form class="form-row" onsubmit="guardarTierra(event)">
+                <input id="nueva-tierra-id" type="text" placeholder="ID (ej. LOTE-200)" required>
+                <input id="nueva-tierra-prop" type="text" placeholder="Propietario" required>
+                <input id="nueva-tierra-ha" type="number" step="0.1" min="0.1" placeholder="Hectáreas" required>
+                <button type="submit">Registrar</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Lote</th>
+                            <th>Propietario</th>
+                            <th>Hectáreas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-tierras"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PANEL 3: GRAFO DE RIEGO -->
+        <section class="card col-12">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Red de Distribución de Riego</h2>
+                    <p class="card-subtitle">Ruta óptima (Dijkstra), análisis de fallas (BFS) y mapa de la red</p>
+                </div>
+                <span class="badge-tech">Grafo Dirigido · Dijkstra &amp; BFS</span>
+            </div>
+
+            <div class="graph-grid">
+                <div class="graph-controls">
+                    <div class="sub-section">
+                        <h3>1. Calcular ruta más corta (Dijkstra)</h3>
+                        <div class="form-row">
+                            <select id="ruta-inicio"></select>
+                            <select id="ruta-fin"></select>
+                            <button onclick="calcularRuta()">Calcular ruta</button>
+                        </div>
+                        <div id="res-ruta" class="result-box">Selecciona origen y destino para trazar la ruta.</div>
+                    </div>
+
+                    <div class="sub-section">
+                        <h3>2. Simular falla de nodo (BFS)</h3>
+                        <div class="form-row">
+                            <select id="nodo-falla"></select>
+                            <button class="danger" onclick="simularFalla()">Ver afectados</button>
+                        </div>
+                        <div id="res-falla" class="result-box">Selecciona un punto de la red para ver qué nodos quedan sin agua.</div>
+                    </div>
+
+                    <div class="sub-section">
+                        <h3>3. Agregar nuevo canal a la red</h3>
+                        <form class="form-row" onsubmit="agregarCanalRed(event)">
+                            <input id="red-origen" type="text" placeholder="Origen" required>
+                            <input id="red-destino" type="text" placeholder="Destino" required>
+                            <input id="red-peso" type="number" step="0.5" min="0" placeholder="Costo/Dist." required>
+                            <button type="submit">Conectar</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="svg-box">
+                    <svg id="grafo-svg" viewBox="0 0 640 280"></svg>
+                    <div class="legend">
+                        <span><i class="dot" style="background:#38bdf8;"></i>Nodo normal</span>
+                        <span><i class="dot" style="background:#34d399;"></i>Ruta óptima</span>
+                        <span><i class="dot" style="background:#fb7185;"></i>Afectado por falla</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let redActual = { nodos: [], aristas: [] };
+        let rutaResaltada = [];
+        let afectadosResaltados = [];
+
+        function badgeEstado(estado) {
+            const e = (estado || '').toLowerCase();
+            if (e.includes('óptimo') || e.includes('optimo')) return 'status-optimo';
+            if (e.includes('bajo')) return 'status-bajo';
+            return 'status-critico';
+        }
+
+        function setResult(id, html, tipo = '') {
+            const el = document.getElementById(id);
+            el.className = 'result-box' + (tipo ? ' ' + tipo : '');
+            el.innerHTML = html;
+        }
+
+        async function cargarCaudales() {
+            const res = await fetch('/api/caudales');
+            const json = await res.json();
+            const tbody = document.getElementById('tabla-caudales');
+            const items = json.data || [];
+            document.getElementById('stat-canales').textContent = items.length;
+            tbody.innerHTML = items.map(c => `
+                <tr>
+                    <td><strong>${c.id_canal}</strong></td>
+                    <td>${c.caudal_actual} L/s</td>
+                    <td><span class="status-pill ${badgeEstado(c.estado)}">${c.estado}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function buscarCanal() {
+            const id = document.getElementById('buscar-canal-id').value.trim();
+            if (!id) return;
+            const res = await fetch('/api/caudal/' + encodeURIComponent(id));
+            const json = await res.json();
+            if (res.ok) {
+                setResult('res-canal', `<span><strong>${id}</strong>: ${json.data.caudal_actual} L/s</span><span class="status-pill ${badgeEstado(json.data.estado)}">${json.data.estado}</span>`, 'ok');
+            } else {
+                setResult('res-canal', json.message || 'No encontrado', 'err');
+            }
+        }
+
+        async function guardarCanal(e) {
+            e.preventDefault();
+            const payload = {
+                id_canal: document.getElementById('nuevo-canal-id').value.trim(),
+                caudal_actual: document.getElementById('nuevo-canal-caudal').value,
+                estado: document.getElementById('nuevo-canal-estado').value
+            };
+            const res = await fetch('/api/caudal', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            if (res.ok) {
+                setResult('res-canal', `Canal <strong>${payload.id_canal}</strong> guardado correctamente.`, 'ok');
+                e.target.reset();
+                cargarCaudales();
+            } else {
+                setResult('res-canal', json.message || 'Error al guardar', 'err');
+            }
+        }
+
+        async function cargarTierras() {
+            const res = await fetch('/api/tierras');
+            const json = await res.json();
+            const tbody = document.getElementById('tabla-tierras');
+            const items = json.data || [];
+            document.getElementById('stat-tierras').textContent = items.length;
+            tbody.innerHTML = items.map(t => `
+                <tr>
+                    <td><strong>${t.id_tierra}</strong></td>
+                    <td>${t.propietario}</td>
+                    <td>${t.hectareas} ha</td>
+                </tr>
+            `).join('');
+        }
+
+        async function buscarTierra() {
+            const id = document.getElementById('buscar-tierra-id').value.trim();
+            if (!id) return;
+            const res = await fetch('/api/tierra/' + encodeURIComponent(id));
+            const json = await res.json();
+            if (res.ok) {
+                setResult('res-tierra', `<span><strong>${id}</strong> · Propietario: ${json.data.propietario}</span><span>${json.data.hectareas} ha</span>`, 'ok');
+            } else {
+                setResult('res-tierra', json.message || 'No encontrado', 'err');
+            }
+        }
+
+        async function guardarTierra(e) {
+            e.preventDefault();
+            const payload = {
+                id_tierra: document.getElementById('nueva-tierra-id').value.trim(),
+                propietario: document.getElementById('nueva-tierra-prop').value.trim(),
+                hectareas: document.getElementById('nueva-tierra-ha').value
+            };
+            const res = await fetch('/api/tierra', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            if (res.ok) {
+                setResult('res-tierra', `Lote <strong>${payload.id_tierra}</strong> registrado en el árbol AVL.`, 'ok');
+                e.target.reset();
+                cargarTierras();
+            } else {
+                setResult('res-tierra', json.message || 'Error al registrar', 'err');
+            }
+        }
+
+        async function cargarRed() {
+            const res = await fetch('/api/red');
+            const json = await res.json();
+            redActual = { nodos: json.nodos || [], aristas: json.aristas || [] };
+            document.getElementById('stat-nodos').textContent = redActual.nodos.length;
+
+            const selects = ['ruta-inicio', 'ruta-fin', 'nodo-falla'];
+            selects.forEach((selId, idx) => {
+                const sel = document.getElementById(selId);
+                const prev = sel.value;
+                sel.innerHTML = redActual.nodos.map(n => `<option value="${n}">${n}</option>`).join('');
+                if (prev && redActual.nodos.includes(prev)) {
+                    sel.value = prev;
+                } else if (idx === 1 && redActual.nodos.length > 1) {
+                    sel.value = redActual.nodos[redActual.nodos.length - 1];
+                }
+            });
+
+            dibujarGrafo();
+        }
+
+        async function calcularRuta() {
+            const inicio = document.getElementById('ruta-inicio').value;
+            const fin = document.getElementById('ruta-fin').value;
+            afectadosResaltados = [];
+            const res = await fetch(`/api/ruta_riego/${encodeURIComponent(inicio)}/${encodeURIComponent(fin)}`);
+            const json = await res.json();
+            if (res.ok) {
+                rutaResaltada = json.ruta || [];
+                setResult('res-ruta', `<span><strong>Ruta:</strong> ${rutaResaltada.join(' → ')}</span><span>Costo: <strong>${json.costo_total}</strong></span>`, 'ok');
+            } else {
+                rutaResaltada = [];
+                setResult('res-ruta', json.message || 'No se pudo calcular la ruta', 'err');
+            }
+            dibujarGrafo();
+        }
+
+        async function simularFalla() {
+            const nodo = document.getElementById('nodo-falla').value;
+            rutaResaltada = [];
+            const res = await fetch(`/api/afectados/${encodeURIComponent(nodo)}`);
+            const json = await res.json();
+            if (res.ok) {
+                afectadosResaltados = json.afectados || [];
+                setResult('res-falla', `<span><strong>Afectados (${afectadosResaltados.length}):</strong> ${afectadosResaltados.join(', ')}</span>`, 'err');
+            } else {
+                afectadosResaltados = [];
+                setResult('res-falla', json.message || 'Error', 'err');
+            }
+            dibujarGrafo();
+        }
+
+        async function agregarCanalRed(e) {
+            e.preventDefault();
+            const payload = {
+                origen: document.getElementById('red-origen').value.trim(),
+                destino: document.getElementById('red-destino').value.trim(),
+                peso: document.getElementById('red-peso').value
+            };
+            const res = await fetch('/api/canal_red', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                e.target.reset();
+                cargarRed();
+            }
+        }
+
+        function dibujarGrafo() {
+            const svg = document.getElementById('grafo-svg');
+            const nodos = redActual.nodos;
+            const aristas = redActual.aristas;
+            if (!nodos.length) {
+                svg.innerHTML = '';
+                return;
+            }
+
+            const width = 640;
+            const height = 280;
+            const cx = width / 2;
+            const cy = height / 2;
+            const rx = 230;
+            const ry = 95;
+
+            const pos = {};
+            nodos.forEach((n, i) => {
+                if (nodos.length === 1) {
+                    pos[n] = { x: cx, y: cy };
+                } else {
+                    const angle = (2 * Math.PI * i) / nodos.length - Math.PI / 2;
+                    pos[n] = {
+                        x: cx + rx * Math.cos(angle),
+                        y: cy + ry * Math.sin(angle)
+                    };
+                }
+            });
+
+            const esAristaEnRuta = (o, d) => {
+                for (let i = 0; i < rutaResaltada.length - 1; i++) {
+                    if (rutaResaltada[i] === o && rutaResaltada[i + 1] === d) return true;
+                }
+                return false;
+            };
+
+            let html = `
+                <defs>
+                    <marker id="arrow" markerWidth="8" markerHeight="8" refX="22" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#64748b" />
+                    </marker>
+                    <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="22" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#34d399" />
+                    </marker>
+                </defs>
+            `;
+
+            aristas.forEach(a => {
+                const p1 = pos[a.origen];
+                const p2 = pos[a.destino];
+                if (!p1 || !p2) return;
+                const activa = esAristaEnRuta(a.origen, a.destino);
+                const stroke = activa ? '#34d399' : '#475569';
+                const marker = activa ? 'url(#arrow-ok)' : 'url(#arrow)';
+                const mx = (p1.x + p2.x) / 2;
+                const my = (p1.y + p2.y) / 2 - 6;
+
+                html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${activa ? 3 : 1.8}" marker-end="${marker}" />`;
+                html += `<text x="${mx}" y="${my}" fill="#94a3b8" font-size="11" text-anchor="middle">${a.peso}</text>`;
+            });
+
+            nodos.forEach(n => {
+                const p = pos[n];
+                let fill = '#0284c7';
+                let stroke = '#38bdf8';
+                if (afectadosResaltados.includes(n)) {
+                    fill = '#be123c';
+                    stroke = '#fb7185';
+                } else if (rutaResaltada.includes(n)) {
+                    fill = '#059669';
+                    stroke = '#34d399';
+                }
+
+                html += `
+                    <g>
+                        <circle cx="${p.x}" cy="${p.y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+                        <text x="${p.x}" y="${p.y + 34}" fill="#f1f5f9" font-size="11.5" font-weight="600" text-anchor="middle">${n}</text>
+                    </g>
+                `;
+            });
+
+            svg.innerHTML = html;
+        }
+
+        // Carga inicial
+        cargarCaudales();
+        cargarTierras();
+        cargarRed();
+    </script>
+</body>
+</html>
